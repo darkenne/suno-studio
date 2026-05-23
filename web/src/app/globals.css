@@ -558,7 +558,7 @@ input:focus, textarea:focus, select:focus { outline: none; }
 .pl-title-edit { cursor: text; padding: 2px 0; border-bottom: 1px dashed transparent; margin: 0; }
 .pl-title-edit:hover { border-bottom-color: var(--fg-3); }
 .pl-title-input {
-  font-family: var(--sans); font-size: 36px; font-weight: 600; letter-spacing: -0.02em;
+  font-family: var(--sans); font-size: 28px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1;
   background: transparent; color: var(--fg); border: 0; border-bottom: 1px solid var(--accent);
   padding: 2px 0; width: 100%; outline: none;
 }
@@ -646,6 +646,29 @@ input:focus, textarea:focus, select:focus { outline: none; }
 .ui-menu-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-menu-sub { font-size: 10px; color: var(--fg-3); letter-spacing: 0.08em; font-family: var(--mono); }
 .ui-menu-sep { height: 1px; background: var(--line); margin: 4px 2px; }
+
+/* ── Tooltip ─────────────────────────────────────────────── */
+.tooltip-wrap { position: relative; display: inline-flex; }
+.tooltip-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  color: var(--fg-1);
+  font-size: 11px;
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  z-index: 600;
+}
+.tooltip-wrap:hover .tooltip-bubble { opacity: 1; }
 
 /* ── Toast action button ─────────────────────────────────── */
 .toast-act {

@@ -543,6 +543,10 @@ function Studio() {
     setPlaylists(pls => pls.map(pl => pl.id === id ? { ...pl, description } : pl));
   };
 
+  const setCoverPlaylist = (id: string, coverUrl: string) => {
+    setPlaylists(pls => pls.map(pl => pl.id === id ? { ...pl, coverUrl } : pl));
+  };
+
   const deletePlaylist = (id: string) => {
     setPlaylists(pls => pls.filter(pl => pl.id !== id));
     if (activePlaylistId === id) {
@@ -742,6 +746,8 @@ function Studio() {
                 }}
                 onRename={renamePlaylist}
                 onDescribe={describePlaylist}
+                onSetCover={setCoverPlaylist}
+                onToast={pushToast}
                 onRemoveTrack={removeFromPlaylist}
                 onReorder={reorderPlaylist}
                 onDelete={deletePlaylist}

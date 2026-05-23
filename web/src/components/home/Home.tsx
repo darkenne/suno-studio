@@ -222,9 +222,11 @@ export function Home({
               return (
                 <div key={pl.id} className="pl-card" onClick={() => onOpenPlaylist(pl.id)}>
                   <div className="pl-cover">
-                    {first
-                      ? <Cover track={first} size={260} />
-                      : <div className="pl-cover-empty mono">EMPTY</div>}
+                    {pl.coverUrl
+                      ? <img src={pl.coverUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                      : first
+                        ? <Cover track={first} size={260} />
+                        : <div className="pl-cover-empty mono">EMPTY</div>}
                   </div>
                   <div className="pl-meta">
                     <div className="pl-title">{pl.title}</div>

@@ -1,9 +1,10 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import type { Playlist, Track } from '@/types';
-import { ArrowLeft, Download, GripVertical, MoreHorizontal, Play, Plus, Shuffle, X } from 'lucide-react';
+import { ArrowLeft, Download, GripVertical, ImagePlus, MoreHorizontal, Play, Plus, Shuffle, X } from 'lucide-react';
 import { Cover } from '@/components/cover/Cover';
 import { Menu, MenuItem, MenuSep } from '@/components/ui/Menu';
+import { Tooltip } from '@/components/ui/Tooltip';
 import { useConfirm } from '@/hooks/useConfirm';
 import { formatTime, formatHMS2 } from '@/lib/utils';
 
@@ -121,9 +122,11 @@ export function PlaylistsPage({ playlists, tracks, onOpen, onCreate, onDelete }:
             return (
               <div key={pl.id} className="pl-card" onClick={() => onOpen(pl.id)}>
                 <div className="pl-cover">
-                  {first
-                    ? <Cover track={first} size={260} />
-                    : <div className="pl-cover-empty mono">EMPTY</div>}
+                  {pl.coverUrl
+                    ? <img src={pl.coverUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    : first
+                      ? <Cover track={first} size={260} />
+                      : <div className="pl-cover-empty mono">EMPTY</div>}
                 </div>
                 <div className="pl-meta" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                   <div style={{ minWidth: 0 }}>
@@ -182,6 +185,8 @@ interface PlaylistDetailPageProps {
   onPlayTrack: (t: Track, playlistId: string) => void;
   onRename: (id: string, title: string) => void;
   onDescribe: (id: string, desc: string) => void;
+  onSetCover: (id: string, coverUrl: string) => void;
+  onToast: (msg: string) => void;
   onRemoveTrack: (playlistId: string, trackId: string) => void;
   onReorder: (id: string, trackIds: string[]) => void;
   onDelete: (id: string) => void;
@@ -191,7 +196,7 @@ interface PlaylistDetailPageProps {
 
 export function PlaylistDetailPage({
   playlist, tracks, currentTrackId, onPlayPlaylist, onPlayTrack,
-  onRename, onDescribe, onRemoveTrack, onReorder, onDelete, onAddToQueue, onBack,
+  onRename, onDescribe, onSetCover, onToast, onRemoveTrack, onReorder, onDelete, onAddToQueue, onBack,
 }: PlaylistDetailPageProps) {
   const confirm = useConfirm();
   const [editingTitle, setEditingTitle] = useState(false);
@@ -207,6 +212,19 @@ export function PlaylistDetailPage({
   const [dlPhase, setDlPhase] = useState<'idle' | 'fetching' | 'encoding' | 'done'>('idle');
   const [dlLoaded, setDlLoaded] = useState(0);
   const [dlTotal, setDlTotal] = useState(0);
+  const coverInputRef = useRef<HTMLInputElement>(null);
+
+  const handleCoverFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const url = ev.target?.result as string;
+      if (url) onSetCover(playlist.id, url);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   useEffect(() => {
     setTitleVal(playlist.title);
@@ -256,13 +274,15 @@ export function PlaylistDetailPage({
 
   const saveTitle = () => {
     const v = titleVal.trim().slice(0, 100);
-    if (v && v !== playlist.title) onRename(playlist.id, v);
+    if (v && v !== playlist.title) { onRename(playlist.id, v); onToast('Playlist name updated'); }
     else setTitleVal(playlist.title);
     setEditingTitle(false);
   };
 
   const saveDesc = () => {
-    onDescribe(playlist.id, descVal.slice(0, 200));
+    const v = descVal.slice(0, 200);
+    if (v !== playlist.description) onToast('Playlist description updated');
+    onDescribe(playlist.id, v);
     setEditingDesc(false);
   };
 
@@ -293,7 +313,11 @@ export function PlaylistDetailPage({
 
         <div className="pl-detail-head">
           <div className="pl-detail-cover">
-            {first ? <Cover track={first} size={220} /> : <div className="pl-cover-empty mono">EMPTY</div>}
+            {playlist.coverUrl
+              ? <img src={playlist.coverUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              : first
+                ? <Cover track={first} size={220} />
+                : <div className="pl-cover-empty mono">EMPTY</div>}
           </div>
           <div className="pl-detail-meta">
             <div className="h-eyebrow" style={{ marginBottom: 8 }}>Playlist</div>
@@ -369,21 +393,25 @@ export function PlaylistDetailPage({
                   Shuffle
                 </span>
               </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={downloadMerged}
-                disabled={list.length === 0 || dlPhase !== 'idle'}
-                title="Merge all tracks and download as one WAV file"
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <Download size={13} strokeWidth={2} aria-hidden="true" />
-                  {dlPhase === 'idle' && 'Download All'}
-                  {dlPhase === 'fetching' && `Loading ${dlLoaded}/${dlTotal}…`}
-                  {dlPhase === 'encoding' && 'Encoding…'}
-                  {dlPhase === 'done' && 'Done!'}
-                </span>
-              </button>
+              <input
+                ref={coverInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={handleCoverFile}
+              />
+              <Tooltip text="Recommended 1280 × 720 px (16:9)">
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => coverInputRef.current?.click()}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <ImagePlus size={13} strokeWidth={2} aria-hidden="true" />
+                    Set Cover
+                  </span>
+                </button>
+              </Tooltip>
               <button
                 type="button"
                 className="btn ghost icon"
@@ -494,7 +522,20 @@ export function PlaylistDetailPage({
 
       {/* Head menu */}
       <Menu open={headMenuOpen} anchorRect={headMenuRect} onClose={() => setHeadMenuOpen(false)} width={200}>
-        <MenuItem onClick={() => { setHeadMenuOpen(false); setEditingTitle(true); }}>Rename</MenuItem>
+        <MenuItem
+          onClick={() => {
+            setHeadMenuOpen(false);
+            downloadMerged();
+          }}
+          disabled={list.length === 0 || dlPhase !== 'idle'}
+        >
+          {dlPhase === 'idle' ? 'Download All' : dlPhase === 'fetching' ? `Loading ${dlLoaded}/${dlTotal}…` : dlPhase === 'encoding' ? 'Encoding…' : 'Done!'}
+        </MenuItem>
+        {playlist.coverUrl && (
+          <MenuItem onClick={() => { setHeadMenuOpen(false); onSetCover(playlist.id, ''); }}>
+            Remove Cover
+          </MenuItem>
+        )}
         <MenuSep />
         <MenuItem
           danger

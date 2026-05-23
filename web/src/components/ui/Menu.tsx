@@ -47,12 +47,14 @@ export function MenuItem({
   children,
   onClick,
   danger = false,
+  disabled = false,
   icon,
   sub,
 }: {
   children: ReactNode;
   onClick?: () => void;
   danger?: boolean;
+  disabled?: boolean;
   icon?: ReactNode;
   sub?: string | number;
 }) {
@@ -62,6 +64,7 @@ export function MenuItem({
       className={`ui-menu-item${danger ? ' danger' : ''}`}
       role="menuitem"
       onClick={onClick}
+      disabled={disabled}
     >
       {icon && <span className="ui-menu-ic">{icon}</span>}
       <span className="ui-menu-label">{children}</span>

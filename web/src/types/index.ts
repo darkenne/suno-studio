@@ -47,6 +47,7 @@ export interface Playlist {
   description: string;
   createdAt: string;
   tracks: PlaylistTrack[];
+  coverUrl?: string;
 }
 
 export interface BatchJob {
