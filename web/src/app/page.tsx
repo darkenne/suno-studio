@@ -722,6 +722,7 @@ function Studio() {
                 onOpen={openPlaylist}
                 onCreate={handleNewPlaylist}
                 onDelete={deletePlaylist}
+                onRename={renamePlaylist}
               />
             )}
 

@@ -88,12 +88,14 @@ interface PlaylistsPageProps {
   onOpen: (id: string) => void;
   onCreate: () => void;
   onDelete: (id: string) => void;
+  onRename: (id: string, title: string) => void;
 }
 
-export function PlaylistsPage({ playlists, tracks, onOpen, onCreate, onDelete }: PlaylistsPageProps) {
+export function PlaylistsPage({ playlists, tracks, onOpen, onCreate, onDelete, onRename }: PlaylistsPageProps) {
   const confirm = useConfirm();
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [menuRect, setMenuRect] = useState<DOMRect | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
 
   const trackOf = (id: string) => tracks.find(t => t.id === id);
 
@@ -154,6 +156,15 @@ export function PlaylistsPage({ playlists, tracks, onOpen, onCreate, onDelete }:
 
       <Menu open={!!menuFor} anchorRect={menuRect} onClose={() => setMenuFor(null)}>
         <MenuItem
+          onClick={() => {
+            setRenamingId(menuFor);
+            setMenuFor(null);
+          }}
+        >
+          Rename
+        </MenuItem>
+        <MenuSep />
+        <MenuItem
           danger
           onClick={async () => {
             const pl = playlists.find(p => p.id === menuFor);
@@ -172,6 +183,17 @@ export function PlaylistsPage({ playlists, tracks, onOpen, onCreate, onDelete }:
           Delete
         </MenuItem>
       </Menu>
+
+      <PlaylistTitleModal
+        open={!!renamingId}
+        mode="rename"
+        initialTitle={playlists.find(p => p.id === renamingId)?.title}
+        onCancel={() => setRenamingId(null)}
+        onSubmit={title => {
+          if (renamingId) onRename(renamingId, title);
+          setRenamingId(null);
+        }}
+      />
     </div>
   );
 }
