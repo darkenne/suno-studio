@@ -509,7 +509,7 @@ input:focus, textarea:focus, select:focus { outline: none; }
 /* ── Playlists grid page ─────────────────────────────────── */
 .pl-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 18px;
 }
 .pl-card {
@@ -519,14 +519,14 @@ input:focus, textarea:focus, select:focus { outline: none; }
 }
 .pl-card:hover { border-color: var(--fg-3); }
 .pl-card:hover .pl-card-menu { opacity: 1; }
-.pl-cover { aspect-ratio: 1/1; background: var(--bg-2); overflow: hidden; position: relative; }
+.pl-cover { aspect-ratio: 16/9; background: var(--bg-2); overflow: hidden; position: relative; }
 .pl-cover > * { width: 100% !important; height: 100% !important; }
 .pl-cover-empty {
   width: 100%; height: 100%; display: grid; place-items: center;
   color: var(--fg-3); font-size: 10px; letter-spacing: 0.2em;
 }
 .pl-cover-new {
-  aspect-ratio: 1/1; background: var(--bg-2);
+  aspect-ratio: 16/9; background: var(--bg-2);
   display: grid; place-items: center; color: var(--fg-3);
   transition: color .15s, background .15s;
 }
@@ -547,10 +547,10 @@ input:focus, textarea:focus, select:focus { outline: none; }
 
 /* ── Playlist detail ─────────────────────────────────────── */
 .pl-detail-head {
-  display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: end;
+  display: flex; gap: 28px; align-items: end;
 }
 .pl-detail-cover {
-  width: 220px; height: 220px; background: var(--bg-2);
+  height: 194px; aspect-ratio: 16/9; flex-shrink: 0; background: var(--bg-2);
   border: 1px solid var(--line); overflow: hidden; border-radius: 2px;
 }
 .pl-detail-cover > * { width: 100% !important; height: 100% !important; }
@@ -827,7 +827,7 @@ input:focus, textarea:focus, select:focus { outline: none; }
 .home-pl-grid {
   display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px;
 }
-.home-pl-grid-loading .pl-card .pl-cover { min-height: 260px; }
+.home-pl-grid-loading .pl-card .pl-cover { min-height: 0; }
 .home-pl-grid-loading .pl-card .pl-cover.skeleton-block { border: 0; }
 @media (max-width: 1200px) { .home-pl-grid { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 900px)  { .home-pl-grid { grid-template-columns: repeat(2, 1fr); } }
