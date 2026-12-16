@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Cover } from '@/components/cover/Cover';
 import { getAuthHeaders } from '@/lib/supabase/authHeaders';
 import { isJunkLyricText } from '@/lib/lyricLineFilters';
+import { isInstrumentalTrack } from '@/lib/trackMeta';
 import type { TimedLyricLine, Track } from '@/types';
 
 type Props = {
@@ -50,6 +51,7 @@ export function LyricsOverlay({
   );
   const hasDisplayLyrics = displayLyrics.length > 0;
   const enabled = !!(open && track);
+  const instrumental = isInstrumentalTrack(track);
 
   useEffect(() => {
     setFetchedLines(null);
@@ -58,7 +60,7 @@ export function LyricsOverlay({
 
   useEffect(() => {
     if (!open) return;
-    if (track.instrumental) {
+    if (instrumental) {
       setLoadState('skip');
       return;
     }
@@ -107,7 +109,7 @@ export function LyricsOverlay({
     track.id,
     track.taskId,
     track.sunoId,
-    track.instrumental,
+    instrumental,
     hasTimedFromParent,
     onTimedLyricsLoaded,
   ]);
@@ -150,7 +152,7 @@ export function LyricsOverlay({
   };
 
   const canRequestTimestamped =
-    !track.instrumental && !hasTimedFromParent && Boolean(track.taskId && track.sunoId);
+    !instrumental && !hasTimedFromParent && Boolean(track.taskId && track.sunoId);
 
   return (
     <div className="lyr-view">
@@ -202,7 +204,7 @@ export function LyricsOverlay({
                   <div className="mono uc lyr-empty-eyebrow">Loading</div>
                   <div className="lyr-empty-msg">Fetching synced lyrics…</div>
                 </>
-              ) : track.instrumental ? (
+              ) : instrumental ? (
                 <>
                   <div className="mono uc lyr-empty-eyebrow">No timed lyrics</div>
                   <div className="lyr-empty-msg">

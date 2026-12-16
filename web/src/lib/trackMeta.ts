@@ -1,4 +1,14 @@
-import type { AdvancedFormValues } from '@/types';
+import type { AdvancedFormValues, Track } from '@/types';
+
+/** Suno returns "[Instrumental]" instead of lyrics when a take has no vocals. */
+export function isInstrumentalPrompt(prompt: string | undefined): boolean {
+  return /^\[instrumental\]$/i.test((prompt ?? '').trim());
+}
+
+/** True when the take has no vocals, even if vocals were requested. */
+export function isInstrumentalTrack(track: Pick<Track, 'instrumental' | 'prompt'>): boolean {
+  return track.instrumental || isInstrumentalPrompt(track.prompt);
+}
 
 /** Lyrics text from the create form (custom / advanced mode only). */
 export function submittedLyricsFromForm(
