@@ -2,7 +2,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import type { BatchJob, AdvancedFormValues, Track } from '@/types';
 import { generateMockTracks } from '@/lib/mockGen';
-import { submittedLyricsFromForm } from '@/lib/trackMeta';
+import { isInstrumentalPrompt, submittedLyricsFromForm } from '@/lib/trackMeta';
 import { getAuthHeaders } from '@/lib/supabase/authHeaders';
 
 interface BatchCallbacks {
@@ -33,6 +33,9 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
+// In simple mode `instrumental: false` only permits vocals; Suno decides from the prompt
+const VOCAL_HINT = 'A song with sung lead vocals and full lyrics.';
+
 function buildSunoRequest(values: AdvancedFormValues, promptIndex: number, count: number) {
   const isAdvanced = values.origin !== 'simple';
   const isMulti    = values.promptMode === 'multi';
@@ -58,7 +61,7 @@ function buildSunoRequest(values: AdvancedFormValues, promptIndex: number, count
       style:                style.slice(0, 200),
       ...(lyrics && !base.instrumental ? { prompt: lyrics } : {}),
       ...(values.negativeTags ? { negativeTags: values.negativeTags } : {}),
-      ...(!base.instrumental ? { vocalGender: values.vocalGender === 'm' ? 'male' : 'female' } : {}),
+      ...(!base.instrumental ? { vocalGender: values.vocalGender } : {}),
       styleWeight:          Math.round(values.styleInfluence) / 100,
       weirdnessConstraint:  Math.round(values.weirdness) / 100,
     };
@@ -68,10 +71,11 @@ function buildSunoRequest(values: AdvancedFormValues, promptIndex: number, count
   const description = isMulti
     ? (prompt?.style ?? values.style)
     : values.style;
+  const text = description.slice(0, 500);
   return {
     ...base,
     customMode: false,
-    prompt:     description.slice(0, 500),
+    prompt:     base.instrumental ? text : `${VOCAL_HINT} ${text}`,
   };
 }
 
@@ -99,6 +103,7 @@ function mapRawToTrack(
   const pIdx = (promptIndex * 2 + jobIdx) % PALETTES.length;
   const fromForm = submittedLyricsFromForm(values, promptIndex);
   const lyricsFromApi = raw.lyrics?.trim();
+  const instrumental = values.vocalType === 'instrumental' || isInstrumentalPrompt(raw.prompt);
   return {
     id:             `sn_${raw.id}`,
     sunoId:         raw.id,
@@ -110,9 +115,9 @@ function mapRawToTrack(
     mode:           values.origin === 'simple' ? 'simple' : 'advanced',
     promptMode:     values.promptMode,
     model:          raw.modelName ?? values.model,
-    instrumental:   values.vocalType === 'instrumental',
+    instrumental,
     isFavorite:     false,
-    vocalGender:    values.vocalType === 'instrumental' ? null : values.vocalGender,
+    vocalGender:    instrumental ? null : values.vocalGender,
     createdAt:      raw.createTime ?? new Date().toISOString(),
     palette:        PALETTES[pIdx],
     fresh:          true,
@@ -231,7 +236,13 @@ export function useBatch() {
             return [...prev, ...newTracks.filter(t => !existing.has(t.id))];
           });
           onNewTracks(newTracks);
-          newTracks.forEach(t => onToast(`"${t.title}" saved to library`));
+          newTracks.forEach(t => {
+            if (t.instrumental && values.vocalType === 'vocal') {
+              onToast(`"${t.title}" was saved, but Suno made it without vocals`, 'err');
+            } else {
+              onToast(`"${t.title}" saved to library`);
+            }
+          });
           return;
         } else if (SUNO_TERMINAL_FAIL.includes(apiStatus)) {
           throw new Error(pollData?.data?.errorMessage ?? apiStatus);

@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
+import { isInstrumentalTrack } from '@/lib/trackMeta';
 import type { Playlist, Track } from '@/types';
 import { Check, ChevronRight, ListChecks, MoreHorizontal, Play, Plus, Search, Star, Trash2 } from 'lucide-react';
 import { Cover } from '@/components/cover/Cover';
@@ -188,7 +189,7 @@ export function Library({
             </div>
             <div>
               <div className={s.modePill}>{t.mode} · {t.promptMode}</div>
-              {t.instrumental && (
+              {isInstrumentalTrack(t) && (
                 <div className="mono" style={{ fontSize: 9, color: 'var(--fg-3)', marginTop: 4, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                   instrumental
                 </div>
