@@ -35,6 +35,7 @@ web/
 ## 데이터 저장 구조
 
 - 트랙/플레이리스트 데이터는 Supabase `studio_snapshots` 테이블에 `user_id` 기준으로 저장
+- 생성된 음원/커버는 Supabase Storage `media` 버킷의 `<user_id>/` 아래에 자동 보관 (`/api/storage/archive`, Suno 원본은 14일 후 삭제됨)
 - 모든 API 호출에 `Authorization: Bearer <access_token>` 헤더 필요
 - 클라이언트에서 `accessToken` 상태를 관리하며 fetch에 전달
 
