@@ -32,6 +32,11 @@ type CreditsState = {
   remaining: number | null;
 };
 
+function withLocalOnly<T extends { id: string }>(local: T[], remote: T[]): T[] {
+  const remoteIds = new Set(remote.map(x => x.id));
+  return [...local.filter(x => !remoteIds.has(x.id)), ...remote];
+}
+
 function Studio() {
   const router = useRouter();
   const [authChecked, setAuthChecked]       = useState(false);
@@ -51,6 +56,7 @@ function Studio() {
   const [volume, setVolume]                 = useState(0.8);
   const [lyricsOpen, setLyricsOpen]         = useState(false);
   const [hydrated, setHydrated]             = useState(false);
+  const hydratedRef                         = useRef(false);
   const [workspaceId, setWorkspaceId]       = useState<string | null>(null);
   const [accessToken, setAccessToken]       = useState<string | null>(null);
   const [creditsLoading, setCreditsLoading] = useState(true);
@@ -97,19 +103,22 @@ function Studio() {
       try {
         const legacyId = localStorage.getItem(WORKSPACE_KEY);
         if (legacyId && legacyId !== userId) {
-          fetch('/api/storage/migrate', {
+          // Must finish before the snapshot loads, or autosave can overwrite the legacy row
+          const res = await fetch('/api/storage/migrate', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${token}`,
             },
             body: JSON.stringify({ legacyWorkspaceId: legacyId }),
-          }).catch(() => {});
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
         }
         localStorage.setItem(WORKSPACE_KEY, userId);
       } catch {
-        // localStorage may be unavailable
+        // localStorage unavailable or migration failed; retried on next visit
       }
+      if (!mounted) return;
 
       // Load user settings (API key, purchased credits)
       fetch('/api/user/settings', {
@@ -146,42 +155,50 @@ function Studio() {
   useEffect(() => {
     if (!workspaceId || !accessToken) return;
     let mounted = true;
+    let retryId: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
 
-    const loadSnapshot = async () => {
+    const loadSnapshot = async (attempt = 0) => {
       try {
         const res = await fetch('/api/storage/snapshot', {
           signal: controller.signal,
           cache: 'no-store',
           headers: { 'Authorization': `Bearer ${accessToken}` },
         });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const payload = await res.json();
         const remoteTracks = payload?.data?.tracks;
         const remotePlaylists = payload?.data?.playlists;
         if (!mounted) return;
         if (Array.isArray(remoteTracks)) {
-          setTracks(remoteTracks as Track[]);
-          setCurrentTrack((remoteTracks as Track[])[0] ?? null);
-          if (Array.isArray(remotePlaylists) && remotePlaylists.length > 0) {
-            setPlaylists(remotePlaylists as Playlist[]);
+          const nextPlaylists = Array.isArray(remotePlaylists) ? (remotePlaylists as Playlist[]) : [];
+          if (hydratedRef.current) {
+            setTracks(remoteTracks as Track[]);
+            setPlaylists(nextPlaylists);
           } else {
-            setPlaylists([]);
+            // First load: keep anything created while it was still pending
+            setTracks(local => withLocalOnly(local, remoteTracks as Track[]));
+            setPlaylists(local => withLocalOnly(local, nextPlaylists));
           }
+          setCurrentTrack((remoteTracks as Track[])[0] ?? null);
         }
+        // Autosave starts only after a successful load, so a failed one never overwrites saved data
+        hydratedRef.current = true;
+        setHydrated(true);
       } catch {
-        // keep local in-memory defaults
-      } finally {
-        if (mounted) setHydrated(true);
+        if (!mounted || hydratedRef.current) return;
+        if (attempt === 0) pushToast('Could not load your library. Retrying…', 'err');
+        retryId = setTimeout(() => loadSnapshot(attempt + 1), Math.min(2000 * 2 ** attempt, 30_000));
       }
     };
 
     loadSnapshot();
     return () => {
       mounted = false;
+      clearTimeout(retryId);
       controller.abort();
     };
-  }, [workspaceId, accessToken]);
+  }, [workspaceId, accessToken, pushToast]);
 
   useEffect(() => {
     creditedTotalRef.current = creditedTotal;
@@ -436,10 +453,9 @@ function Studio() {
     startBatch(values, {
       onNewTracks: newTracks => setTracks(prev => [...newTracks, ...prev]),
       onToast: pushToast,
-      accessToken,
     });
     setView('generating');
-  }, [startBatch, pushToast, accessToken]);
+  }, [startBatch, pushToast]);
 
   const handleCancelBatch = useCallback(() => {
     cancelBatch({ onToast: pushToast });

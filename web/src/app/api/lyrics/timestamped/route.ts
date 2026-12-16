@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getAuthUserAndApiKey } from '@/lib/server/getUserApiKey';
 import { alignedWordsToTimedLines, type AlignedWord } from '@/lib/alignedWordsToTimed';
 
 const SUNO_BASE = 'https://api.sunoapi.org';
-const API_KEY   = process.env.SUNO_API_KEY ?? '';
 
 export async function POST(req: NextRequest) {
-  if (!API_KEY) {
+  const auth = await getAuthUserAndApiKey(req);
+  if (!auth) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const { apiKey } = auth;
+
+  if (!apiKey) {
     return NextResponse.json({ error: 'SUNO_API_KEY not configured' }, { status: 503 });
   }
   const body = await req.json();
@@ -19,7 +25,7 @@ export async function POST(req: NextRequest) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${API_KEY}`,
+      Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({ taskId, audioId }),
   });

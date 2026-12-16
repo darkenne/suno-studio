@@ -41,10 +41,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Supabase not configured' }, { status: 503 });
   }
 
+  // Only unclaimed rows: a row with a user_id belongs to another account
   const { data: legacyRow } = await supabase
     .from('studio_snapshots')
     .select('*')
     .eq('workspace_id', legacyId)
+    .is('user_id', null)
     .maybeSingle();
 
   if (!legacyRow) {

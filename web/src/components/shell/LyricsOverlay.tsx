@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Cover } from '@/components/cover/Cover';
+import { getAuthHeaders } from '@/lib/supabase/authHeaders';
 import { isJunkLyricText } from '@/lib/lyricLineFilters';
 import type { TimedLyricLine, Track } from '@/types';
 
@@ -77,7 +78,7 @@ export function LyricsOverlay({
       try {
         const r = await fetch('/api/lyrics/timestamped', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()) },
           body: JSON.stringify({ taskId, audioId: sunoId }),
           signal: ac.signal,
         });
