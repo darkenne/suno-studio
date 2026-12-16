@@ -90,15 +90,21 @@ function Studio() {
     let mounted = true;
 
     const initialize = async () => {
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) {
+      const { data, error } = await supabase.auth.getSession();
+      let session = data.session;
+      // No account yet: start as a guest. On an error the stored session may still be
+      // valid, so never replace it with a new guest account.
+      if (!session && !error && mounted) {
+        session = (await supabase.auth.signInAnonymously()).data.session;
+      }
+      if (!mounted) return;
+      if (!session) {
         router.replace('/login');
         return;
       }
-      if (!mounted) return;
 
-      const userId = data.session.user.id;
-      const token = data.session.access_token;
+      const userId = session.user.id;
+      const token = session.access_token;
 
       // Migrate legacy browser-session data to this account on first login
       try {

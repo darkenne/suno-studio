@@ -24,6 +24,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
   const oneTapRef = useRef(false);
   const nonceRef = useRef<string>('');
 
@@ -36,7 +37,10 @@ function LoginForm() {
   useEffect(() => {
     const supabase = createClient();
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace('/');
+      if (!data.session) return;
+      // Guests come here to sign in with Google
+      if (data.session.user.is_anonymous) setIsGuest(true);
+      else router.replace('/');
     });
   }, [router]);
 
@@ -153,6 +157,15 @@ function LoginForm() {
             {loading && <span className={styles.spinner} />}
             {loading ? 'Connecting...' : 'Continue with Google'}
           </button>
+          <button className={`btn ghost ${styles.guestBtn}`} onClick={() => router.replace('/')} disabled={loading}>
+            {isGuest ? 'Back to guest library' : 'Continue as guest'}
+          </button>
+          {isGuest && (
+            <div className="hint">
+              Guest tracks stay in the guest library and do not move to your Google account.
+              Download the ones you want to keep before signing in.
+            </div>
+          )}
         </div>
 
         <div className={styles.footer}>

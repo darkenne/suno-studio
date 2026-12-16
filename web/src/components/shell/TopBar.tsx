@@ -25,12 +25,18 @@ export function TopBar({ batchJobs, batchTotal, savedCount, remainingCredits, to
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [userName, setUserName] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const supabase = createClient();
     supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user?.is_anonymous) {
+        setIsGuest(true);
+        setUserName('Guest');
+        return;
+      }
       const meta = data.session?.user?.user_metadata;
       if (meta) {
         setAvatarUrl(meta.avatar_url ?? meta.picture ?? null);
@@ -107,15 +113,23 @@ export function TopBar({ batchJobs, batchTotal, savedCount, remainingCredits, to
                 <div className={s.avatarMenuInfo}>
                   {userName && <span className={s.avatarMenuName}>{userName}</span>}
                   {userEmail && <span className={s.avatarMenuEmail}>{userEmail}</span>}
+                  {isGuest && <span className={s.avatarMenuEmail}>Saved in this browser only</span>}
                 </div>
               )}
               <div className={s.avatarMenuDivider} />
               <button className={s.avatarMenuBtn} onClick={() => { setMenuOpen(false); onOpenSettings ? onOpenSettings() : router.push('/settings'); }}>
                 Settings
               </button>
-              <button className={`${s.avatarMenuBtn} ${s.avatarMenuBtnDanger}`} onClick={handleSignOut}>
-                Sign out
-              </button>
+              {isGuest ? (
+                // No sign-out for guests: it would make their library unreachable
+                <button className={s.avatarMenuBtn} onClick={() => { setMenuOpen(false); router.push('/login'); }}>
+                  Sign in with Google
+                </button>
+              ) : (
+                <button className={`${s.avatarMenuBtn} ${s.avatarMenuBtnDanger}`} onClick={handleSignOut}>
+                  Sign out
+                </button>
+              )}
             </div>
           )}
         </div>

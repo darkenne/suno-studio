@@ -137,6 +137,12 @@
   cursor: not-allowed;
 }
 
+/* Guest button */
+.guestBtn {
+  width: 100%;
+  justify-content: center;
+}
+
 /* Spinner */
 .spinner {
   display: inline-block;
