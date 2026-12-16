@@ -133,6 +133,7 @@ export function useBatch() {
   const [batchTotal, setBatchTotal]   = useState(0);
   const [batchTracks, setBatchTracks] = useState<Track[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  const limitNoticeRef = useRef(false);
 
   const patchJob = useCallback(
     (taskId: string, patch: Partial<BatchJob>) =>
@@ -145,6 +146,7 @@ export function useBatch() {
       abortRef.current?.abort();
       const ac = new AbortController();
       abortRef.current = ac;
+      limitNoticeRef.current = false;
 
       const apiCalls = Math.ceil(formValues.count / 2);
       const newJobs: BatchJob[] = Array.from({ length: apiCalls }, (_, i) => {
@@ -195,6 +197,16 @@ export function useBatch() {
       if (genRes.status === 503 && genData.error === 'SUNO_API_KEY not configured') {
         onToast('SUNO_API_KEY not set — using demo mode', 'err');
         await runMockJob(job, idx, values, signal, { onNewTracks, onToast });
+        return;
+      }
+
+      // One notice per run, since every remaining request hits the same limit
+      if (genData.error === 'GUEST_DAILY_LIMIT') {
+        patchJob(job.taskId, { status: 'FAILED', statusMessage: 'Daily limit reached', error: genData.msg });
+        if (!limitNoticeRef.current) {
+          limitNoticeRef.current = true;
+          onToast(genData.msg, 'err');
+        }
         return;
       }
 
