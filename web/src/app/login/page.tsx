@@ -171,7 +171,7 @@ function LoginForm() {
         <div className={styles.footer}>
           <span className="mono">REEL v0.4.2</span>
           <span>·</span>
-          <span>Suno V5.5</span>
+          <span>Suno V6</span>
         </div>
       </div>
 

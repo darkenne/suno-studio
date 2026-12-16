@@ -28,13 +28,14 @@ export const INSPIRATION_TAGS = [
   '120bpm', 'slow crescendo', 'field recording', 'no drums',
 ];
 
+export const DEFAULT_MODEL = 'V6';
+
 export const MODEL_OPTIONS: ModelOption[] = [
-  { value: 'V5_5', label: 'V5.5 — latest, longest context' },
-  { value: 'V5', label: 'V5 — fast, high fidelity' },
-  { value: 'V4_5PLUS', label: 'V4.5+ — vocal-focused' },
-  { value: 'V4_5ALL', label: 'V4.5 — compatibility' },
-  { value: 'V4_5', label: 'V4.5 — legacy' },
-  { value: 'V4', label: 'V4 — legacy, cheapest' },
+  { value: 'V6', label: 'V6 — recommended, natural vocals' },
+  { value: 'V6_1', label: 'V6.1 — clearer sound, detailed prompts' },
+  { value: 'V6_WILD', label: 'V6 Wild — bold, distinctive' },
+  { value: 'V6_1_WILD', label: 'V6.1 Wild — more varied melodies' },
+  { value: 'V6_MINI', label: 'V6 Mini — light and fast' },
 ];
 
 export const SIMPLE_MODELS: ModelOption[] = MODEL_OPTIONS;

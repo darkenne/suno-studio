@@ -7,7 +7,7 @@ import { Select } from '@/components/ui/Select';
 import { Chip } from '@/components/ui/Chip';
 import { SinglePromptFields } from './SinglePromptFields';
 import { MultiPromptFields } from './MultiPromptFields';
-import { INSPIRATION_TAGS, MODEL_OPTIONS } from '@/lib/data';
+import { DEFAULT_MODEL, INSPIRATION_TAGS, MODEL_OPTIONS } from '@/lib/data';
 
 function defaultValues(): AdvancedFormValues {
   return {
@@ -24,7 +24,7 @@ function defaultValues(): AdvancedFormValues {
     weirdness: 42,
     styleInfluence: 65,
     count: 6,
-    model: 'V5_5',
+    model: DEFAULT_MODEL,
     inspirationTags: [],
   };
 }

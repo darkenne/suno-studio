@@ -84,7 +84,7 @@ export function Nav({
       )}
 
       <div className={s.navFoot}>
-        v0.4.2 · Suno V5.5<br />
+        v0.4.2 · Suno V6<br />
         Next.js 14 · SQLite<br />
         <span style={{ color: 'var(--accent)', display: 'inline-flex', verticalAlign: 'middle' }}><Radio size={10} /></span> sunoapi.org
       </div>
