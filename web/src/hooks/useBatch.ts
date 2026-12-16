@@ -58,7 +58,7 @@ function buildSunoRequest(values: AdvancedFormValues, promptIndex: number, count
       ...base,
       customMode:           true,
       title:                title.slice(0, 80),
-      style:                style.slice(0, 200),
+      style:                style.slice(0, 1000),
       ...(lyrics && !base.instrumental ? { prompt: lyrics } : {}),
       ...(values.negativeTags ? { negativeTags: values.negativeTags } : {}),
       ...(!base.instrumental ? { vocalGender: values.vocalGender } : {}),

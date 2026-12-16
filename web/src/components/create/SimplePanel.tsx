@@ -5,7 +5,7 @@ import type { AdvancedFormValues, CreateMode, SimplePromptEntry } from '@/types'
 import { Seg } from '@/components/ui/Seg';
 import { Select } from '@/components/ui/Select';
 import { Chip } from '@/components/ui/Chip';
-import { SIMPLE_EXAMPLES, SIMPLE_INSPIRATION, SIMPLE_MODELS } from '@/lib/data';
+import { DEFAULT_MODEL, SIMPLE_EXAMPLES, SIMPLE_INSPIRATION, SIMPLE_MODELS } from '@/lib/data';
 
 interface SimplePanelProps {
   onStartBatch: (values: AdvancedFormValues) => void;
@@ -22,7 +22,7 @@ export function SimplePanel({ onStartBatch, onSwitchMode }: SimplePanelProps) {
   const [vocalType, setVocalType] = useState<'vocal' | 'instrumental'>('vocal');
   const [tags, setTags] = useState<string[]>([]);
   const [count, setCount] = useState(4);
-  const [model, setModel] = useState('V5_5');
+  const [model, setModel] = useState(DEFAULT_MODEL);
 
   const apiCalls = Math.ceil(count / 2);
   const credits = apiCalls * 12;
