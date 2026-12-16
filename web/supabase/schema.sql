@@ -28,7 +28,7 @@ execute function public.set_updated_at();
 create table if not exists public.user_settings (
   user_id           text primary key,
   suno_api_key      text,
-  credits_purchased integer not null default 0,
+  credits_purchased numeric(12, 2) not null default 0,
   updated_at        timestamptz not null default now()
 );
 
@@ -42,8 +42,8 @@ execute function public.set_updated_at();
 create table if not exists public.credit_usage (
   id              bigserial primary key,
   user_id         text not null,
-  credits_used    integer not null,
-  remaining_after integer not null,
+  credits_used    numeric(12, 2) not null,
+  remaining_after numeric(12, 2) not null,
   created_at      timestamptz not null default now()
 );
 
