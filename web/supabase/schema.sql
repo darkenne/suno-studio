@@ -49,3 +49,11 @@ create table if not exists public.credit_usage (
 
 create index if not exists credit_usage_user_created_idx
   on public.credit_usage(user_id, created_at desc);
+
+-- Block direct access with the public (anon) key; API routes use the service role
+alter table public.studio_snapshots enable row level security;
+alter table public.user_settings    enable row level security;
+alter table public.credit_usage     enable row level security;
+
+revoke all on public.studio_snapshots, public.user_settings, public.credit_usage
+  from anon, authenticated;

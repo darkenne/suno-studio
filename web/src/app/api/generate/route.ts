@@ -5,7 +5,10 @@ const SUNO_BASE = 'https://api.sunoapi.org';
 
 export async function POST(req: NextRequest) {
   const auth = await getAuthUserAndApiKey(req);
-  const apiKey = auth?.apiKey || process.env.SUNO_API_KEY || '';
+  if (!auth) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const { apiKey } = auth;
 
   if (!apiKey) {
     return NextResponse.json({ error: 'SUNO_API_KEY not configured' }, { status: 503 });
