@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import type { AccentKey, AdvancedFormValues, CreateMode, FontPair, Playlist, PlaylistTrack, RepeatMode, TimedLyricLine, Track, View } from '@/types';
 import { ConfirmProvider } from '@/hooks/useConfirm';
 import { createClient } from '@/lib/supabase/client';
+import { useArchiveTracks } from '@/hooks/useArchiveTracks';
 import { useBatch } from '@/hooks/useBatch';
 import { useToasts } from '@/hooks/useToasts';
 import { TopBar } from '@/components/shell/TopBar';
@@ -460,6 +461,17 @@ function Studio() {
   const handleCancelBatch = useCallback(() => {
     cancelBatch({ onToast: pushToast });
   }, [cancelBatch, pushToast]);
+
+  /* ── Archive audio and covers to our storage ─────── */
+  const handleArchived = useCallback((id: string, urls: { audioUrl: string; imageUrl?: string }) => {
+    setTracks(ts => ts.map(t => t.id === id
+      ? { ...t, audioUrl: urls.audioUrl, imageUrl: urls.imageUrl ?? t.imageUrl }
+      : t));
+  }, []);
+  const handleArchiveFailed = useCallback((t: Track) => {
+    pushToast(`Could not back up "${t.title}". Download it to keep a copy.`, 'err', undefined, 8000);
+  }, [pushToast]);
+  useArchiveTracks(tracks, hydrated, handleArchived, handleArchiveFailed);
 
   /* ── Batch completion notification ──────────────── */
   useEffect(() => {
